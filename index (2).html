@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101735">
+<meta name="description" content="Rang Blast is a colorful, original block puzzle game. Place blocks, clear rows and columns, and beat your high score.">
+<title>Rang Blast — Colour Block Puzzle</title>
+<style>
+:root{--bg:#101735;--panel:#1a2450;--panel2:#222f66;--ink:#f7f8ff;--muted:#aab5e5;--gold:#ffd45b;--cyan:#54e2e8;--pink:#ff6da9;--green:#57df9a;--shadow:0 14px 34px #050a20aa; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);touch-action:pan-y}
+button{font:inherit;border:0;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.screen{display:none;position:absolute;inset:0;min-height:100%;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);overflow:auto;align-items:center;flex-direction:column}.screen.active{display:flex}
+#home{justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 18%,#334eaa 0,#1c2c68 40%,#101735 82%)}
+.logo{font-size:clamp(48px,13vw,76px);font-weight:1000;line-height:.88;letter-spacing:-4px;text-align:center;text-shadow:0 6px 0 #101735,0 12px 30px #0008}.logo span{display:block;color:var(--gold)}.tagline{margin-top:-7px;color:#d5defe;font-size:13px;letter-spacing:3px;font-weight:800;text-transform:uppercase}
+.hero-mark{width:112px;height:112px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#5aebed,#3577ed 55%,#a65af4);box-shadow:0 15px 35px #050a2080;transform:rotate(-7deg);font-size:58px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,410px)}.stat{background:#ffffff10;border:1px solid #ffffff17;border-radius:16px;padding:12px 6px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.stat strong{display:block;margin-top:4px;font-size:21px;color:var(--gold)}
+.primary,.secondary{width:min(100%,320px);border-radius:17px;padding:16px 22px;font-weight:950;font-size:18px;letter-spacing:.5px;box-shadow:0 6px 0 #10132c;transition:transform .12s,filter .12s}.primary{background:linear-gradient(135deg,#5be5a0,#20b878);color:#092c2a}.secondary{background:linear-gradient(135deg,#627dff,#4359d7);color:white}.primary:active,.secondary:active,.small-btn:active{transform:translateY(3px);filter:brightness(.95);box-shadow:0 3px 0 #10132c}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(100%,320px)}.small-btn{background:#ffffff14;border:1px solid #ffffff22;border-radius:13px;padding:11px 15px;font-size:14px;font-weight:800}
+#game{background:radial-gradient(ellipse at 50% 15%,#293c88 0,#182657 44%,#101735 100%);gap:12px;justify-content:flex-start;overflow:hidden}
+.topbar{width:min(100%,440px);display:flex;align-items:center;justify-content:space-between;gap:8px}.icon-btn{width:43px;height:43px;border-radius:14px;background:#ffffff16;border:1px solid #ffffff20;font-size:20px}.pill{background:#ffffff13;border:1px solid #ffffff1c;border-radius:13px;padding:9px 13px;font-weight:900;font-size:13px}.pill b{color:var(--gold)}
+.score-wrap{text-align:center}.score{font-size:clamp(42px,11vw,60px);font-weight:1000;line-height:1;letter-spacing:-2px}.score-label{color:var(--muted);font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-top:3px}.target-row{width:min(100%,380px);display:flex;justify-content:space-between;color:#dce3ff;font-size:12px;font-weight:800}.progress{width:min(100%,380px);height:9px;background:#080f2c;border-radius:20px;overflow:hidden;border:1px solid #ffffff16}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:20px;transition:width .25s}
+.board{width:min(88vw, min(440px, calc(100dvh - 330px)));aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:7px;background:#0b1334;border:2px solid #3c4b91;border-radius:17px;box-shadow:inset 0 3px 12px #0008,var(--shadow);touch-action:none}.cell{min-width:0;min-height:0;border-radius:6px;background:#1a2759;border:1px solid #2b3974;transition:background .08s,transform .08s}.cell.filled{border:0;box-shadow:inset 3px 3px 0 #ffffff45,inset -3px -3px 0 #0003}.cell.preview{outline:2px solid white;filter:brightness(1.35);transform:scale(.96)}.tray-label{width:min(100%,380px);display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}.tray{width:min(100%,390px);height:clamp(92px,17vh,132px);display:flex;justify-content:space-around;align-items:center;gap:8px}.slot{width:33.33%;height:100%;display:grid;place-items:center;border-radius:14px;background:#ffffff08;border:1px solid #ffffff0d;touch-action:none}.piece{display:grid;gap:3px;touch-action:none;cursor:grab}.piece-cell{border-radius:4px;box-shadow:inset 2px 2px 0 #ffffff45,inset -2px -2px 0 #0003}.piece-cell.empty{visibility:hidden}#ghost{position:fixed;z-index:50;display:none;pointer-events:none;opacity:.96;filter:drop-shadow(0 9px 12px #0009)}
+.hint{color:#aebbe9;font-size:11px;text-align:center;margin-top:-5px}.overlay{display:none;position:absolute;inset:0;z-index:20;background:#05091bdc;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:24px}.overlay.show{display:flex}.dialog{width:min(100%,340px);padding:28px 22px;border-radius:25px;text-align:center;background:linear-gradient(160deg,#2b3d82,#18234e);border:1px solid #ffffff25;box-shadow:var(--shadow)}.dialog .emoji{font-size:48px}.dialog h2{font-size:29px;margin:8px 0}.dialog p{color:#c4ceef;margin:0 0 20px}.dialog .primary,.dialog .secondary{width:100%;margin-top:10px;padding:13px}
+#levels{justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 15%,#334eaa,#101735 75%)}.level-title{font-size:34px;font-weight:1000}.level-sub{color:var(--muted);margin-top:-10px}.level-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(100%,350px);margin:15px 0}.level-node{aspect-ratio:1;border-radius:18px;background:#ffffff13;border:1px solid #ffffff24;font-size:20px;font-weight:1000}.level-node.current{background:linear-gradient(145deg,#ffe17a,#f5a92e);color:#3a2550;box-shadow:0 5px 0 #9d6424}.level-node.locked{opacity:.4}
+@media(max-height:680px){#game{gap:7px;padding-top:calc(env(safe-area-inset-top) + 8px)}.board{width:min(82vw, min(390px, calc(100dvh - 270px)))}.tray{height:86px}.score{font-size:42px}}
+</style>
+</head>
+<body>
+<section id="home" class="screen active">
+  <div class="hero-mark" aria-hidden="true">🟦</div>
+  <div class="logo"><span>RANG</span>BLAST</div>
+  <div class="tagline">Colour Block Puzzle</div>
+  <div class="stats"><div class="stat"><small>Best score</small><strong id="best">0</strong></div><div class="stat"><small>Level</small><strong id="homeLevel">1</strong></div><div class="stat"><small>Streak</small><strong id="streak">0</strong></div></div>
+  <button class="primary" id="play">▶ &nbsp; PLAY NOW</button>
+  <div class="home-actions"><button class="small-btn" id="levelBtn">▦ Levels</button><button class="small-btn" id="soundBtn">🔊 Sound: On</button><button class="small-btn" id="voiceBtn">🗣 Voice: On</button></div>
+  <div class="hint">Place blocks • Clear lines • Beat your best!</div>
+</section>
+<section id="levels" class="screen">
+  <div class="topbar"><button class="icon-btn" id="levelBack">‹</button><span class="pill">RANG BLAST</span><span class="pill">⭐ <b id="levelBest">0</b></span></div>
+  <div class="level-title">Choose Level</div><div class="level-sub">Keep blasting and unlock new levels</div>
+  <div class="level-list" id="levelList"></div>
+  <button class="primary" id="levelPlay">▶ &nbsp; PLAY LEVEL <span id="chosenLevel">1</span></button>
+</section>
+<section id="game" class="screen">
+  <div class="topbar"><button class="icon-btn" id="homeBtn" aria-label="Home">⌂</button><span class="pill">⭐ <b id="totalScore">0</b></span><span class="pill" id="levelPill">LEVEL 1</span><button class="icon-btn" id="pauseBtn" aria-label="Pause">Ⅱ</button></div>
+  <div class="score-wrap"><div class="score" id="score">0</div><div class="score-label">Current score</div></div>
+  <div class="target-row"><span>LEVEL TARGET</span><span id="targetText">0 / 140</span></div><div class="progress"><i id="progressFill"></i></div>
+  <div class="board" id="board" aria-label="8 by 8 puzzle board"></div>
+  <div class="tray-label"><span>Pick a block</span><span>Drag onto board ↗</span></div><div class="tray" id="tray"></div>
+  <div class="hint">Complete a full row or column to clear it.</div>
+  <div id="overlay" class="overlay"><div class="dialog"><div class="emoji" id="dialogEmoji">⏸️</div><h2 id="dialogTitle">Paused</h2><p id="dialogText">Take your time.</p><button class="primary" id="dialogMain">RESUME</button><button class="secondary" id="dialogAlt">HOME</button></div></div>
+</section>
+<div id="ghost"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const COLORS=['#37d5dc','#ff637d','#ffc94f','#5ce28c','#ff9c4a','#ad7bff','#58a4ff'];
+const SHAPES=[[[1]],[[1,1]],[[1,1,1]],[[1,1,1,1]],[[1],[1]],[[1],[1],[1]],[[1],[1],[1],[1]],[[1,1],[1,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,0],[1,0],[1,1]],[[1,1],[1,0]],[[0,1],[1,1]],[[1,1,1],[0,1,0]],[[1,1,0],[0,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,1,1],[0,1,0,0]]];
+let save={best:0,level:1,streak:0,sound:true,voice:true};try{save={...save,...JSON.parse(localStorage.getItem('rangBlastSave')||'{}')}}catch(e){}
+let game=null,drag=null,chosen=save.level,audio=null;
+const persist=()=>{try{localStorage.setItem('rangBlastSave',JSON.stringify(save))}catch(e){}};
+function screen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
+function say(text){if(!save.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='en-IN';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+function tone(freq=440,duration=.1,type='sine'){if(!save.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function updateHome(){$('best').textContent=save.best;$('homeLevel').textContent=save.level;$('streak').textContent=save.streak;$('soundBtn').textContent=(save.sound?'🔊':'🔇')+' Sound: '+(save.sound?'On':'Off');$('voiceBtn').textContent=(save.voice?'🗣':'🔕')+' Voice: '+(save.voice?'On':'Off')}
+function showLevels(){chosen=save.level;$('levelBest').textContent=save.best;let list=$('levelList');list.innerHTML='';for(let n=1;n<=12;n++){let b=document.createElement('button');b.className='level-node'+(n===chosen?' current':'')+(n>save.level?' locked':'');b.textContent=n>save.level?'🔒':n;b.disabled=n>save.level;b.onclick=()=>{chosen=n;showLevels()};list.appendChild(b)}$('chosenLevel').textContent=chosen;screen('levels')}
+function newPieces(){game.pieces=Array.from({length:3},()=>({m:SHAPES[Math.random()*SHAPES.length|0],c:COLORS[Math.random()*COLORS.length|0]}))}
+function start(level=save.level){game={board:Array.from({length:8},()=>Array(8).fill(null)),score:0,target:120+(level-1)*55,level,pieces:[]};newPieces();$('overlay').classList.remove('show');screen('game');$('levelPill').textContent='LEVEL '+level;render();say('Level '+level+'. Let us blast some colours!')}
+function render(){if(!game)return;let board=$('board');if(board.children.length!==64){board.innerHTML='';for(let i=0;i<64;i++){let d=document.createElement('div');d.className='cell';board.appendChild(d)}}let cells=board.children;for(let r=0;r<8;r++)for(let c=0;c<8;c++){let el=cells[r*8+c],v=game.board[r][c];el.className='cell'+(v?' filled':'');el.style.background=v||''} $('score').textContent=game.score;$('totalScore').textContent=Math.max(save.best,game.score);$('targetText').textContent=game.score+' / '+game.target;$('progressFill').style.width=Math.min(100,game.score/game.target*100)+'%';let tray=$('tray');tray.innerHTML='';game.pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot';if(p){let el=makePiece(p,Math.min(23,Math.floor((tray.clientWidth/3-18)/4)));el.dataset.index=i;slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}tray.appendChild(slot)})}
+function makePiece(p,size){let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${p.m[0].length},${size}px)`;el.style.gridAutoRows=size+'px';p.m.forEach(row=>row.forEach(v=>{let d=document.createElement('div');d.className='piece-cell'+(!v?' empty':'');d.style.width=size+'px';d.style.height=size+'px';if(v)d.style.background=p.c;el.appendChild(d)}));return el}
+function fits(m,r,c){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]&&(r+y<0||r+y>=8||c+x<0||c+x>=8||game.board[r+y][c+x]))return false;return true}
+function beginDrag(e,i){if(!game.pieces[i])return;e.preventDefault();let p=game.pieces[i];drag={i,p};let ghost=$('ghost');ghost.innerHTML='';ghost.appendChild(makePiece(p,Math.max(25,Math.min(39,Math.floor($('board').clientWidth/8)-4))));ghost.style.display='block';moveDrag(e)}
+function moveDrag(e){if(!drag)return;let ghost=$('ghost');let w=ghost.offsetWidth,h=ghost.offsetHeight;ghost.style.left=(e.clientX-w/2)+'px';ghost.style.top=(e.clientY-h-24)+'px';let rect=$('board').getBoundingClientRect(),size=rect.width/8;let c=Math.round((e.clientX-w/2-rect.left-7)/size),r=Math.round((e.clientY-h-24-rect.top-7)/size);clearPreview();if(fits(drag.p.m,r,c)){drag.r=r;drag.c=c;drag.p.m.forEach((row,y)=>row.forEach((v,x)=>{if(v)$('board').children[(r+y)*8+c+x].classList.add('preview')}))}else{drag.r=null;drag.c=null}}
+function clearPreview(){Array.from($('board').children).forEach(el=>el.classList.remove('preview'))}
+function endDrag(){if(!drag)return;let d=drag;drag=null;$('ghost').style.display='none';clearPreview();if(d.r!==null&&fits(d.p.m,d.r,d.c))place(d.i,d.p,d.r,d.c);else tone(130,.12,'square')}
+function place(i,p,r,c){p.m.forEach((row,y)=>row.forEach((v,x)=>{if(v)game.board[r+y][c+x]=p.c}));game.pieces[i]=null;tone(390,.08,'triangle');let rows=[],cols=[];for(let k=0;k<8;k++){if(game.board[k].every(Boolean))rows.push(k);if(game.board.every(row=>row[k]))cols.push(k)}let cleared=rows.length+cols.length;if(cleared){rows.forEach(k=>game.board[k].fill(null));cols.forEach(k=>game.board.forEach(row=>row[k]=null));game.score+=cleared*cleared*10+cleared*10;tone(620+cleared*100,.22,'triangle');if(cleared>=2)say(cleared>=4?'Unbelievable!':'Awesome!')}game.pieces[i]=null;if(game.pieces.every(x=>!x))newPieces();render();if(game.score>=game.target){levelWon();return}if(!game.pieces.some(p=>p&&canFitAnywhere(p.m)))gameOver()}
+function canFitAnywhere(m){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(fits(m,r,c))return true;return false}
+function showDialog(emoji,title,desc,main,mainFn,alt,altFn){$('dialogEmoji').textContent=emoji;$('dialogTitle').textContent=title;$('dialogText').textContent=desc;$('dialogMain').textContent=main;$('dialogAlt').textContent=alt;$('dialogMain').onclick=mainFn;$('dialogAlt').onclick=altFn;$('overlay').classList.add('show')}
+function levelWon(){save.best=Math.max(save.best,game.score);save.level=Math.max(save.level,game.level+1);save.streak++;persist();updateHome();tone(800,.2,'triangle');say('Level complete! Great job!');showDialog('🏆','Level Complete!',`You scored ${game.score} points. A new level is unlocked!`,'NEXT LEVEL',()=>start(game.level+1),'HOME',()=>{screen('home');updateHome()})}
+function gameOver(){save.best=Math.max(save.best,game.score);save.streak=0;persist();updateHome();say('Game over. Try again!');showDialog('🧩','No More Moves',`Final score: ${game.score}. Give it another try!`,'TRY AGAIN',()=>start(game.level),'HOME',()=>{screen('home');updateHome()})}
+$('play').onclick=()=>{tone(520);start(save.level)};$('levelBtn').onclick=showLevels;$('levelBack').onclick=()=>{screen('home');updateHome()};$('levelPlay').onclick=()=>start(chosen);$('homeBtn').onclick=()=>{showDialog('🏠','Back to Home?','Your current round will end.','GO HOME',()=>{ $('overlay').classList.remove('show');screen('home');updateHome()},'KEEP PLAYING',()=>$('overlay').classList.remove('show'))};$('pauseBtn').onclick=()=>showDialog('⏸️','Game Paused','Take a short break.','RESUME',()=>$('overlay').classList.remove('show'),'HOME',()=>{ $('overlay').classList.remove('show');screen('home');updateHome()});$('soundBtn').onclick=()=>{save.sound=!save.sound;persist();updateHome();tone(600)};$('voiceBtn').onclick=()=>{save.voice=!save.voice;persist();updateHome();if(save.voice)say('Voice is on')};
+window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);window.addEventListener('resize',()=>{if(game&&$('game').classList.contains('active'))render()});
+updateHome();
+})();
+</script>
+</body>
+</html>
